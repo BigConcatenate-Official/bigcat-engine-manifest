@@ -1,0 +1,42 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: bigcat-ingress
+  labels:
+    app.kubernetes.io/name: bigcat-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "100m"
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "120"
+spec:
+  rules:
+    - host: "bigcat.local"
+      http:
+        paths:
+          - path: /api
+            pathType: Prefix
+            backend:
+              service:
+                name: bigcat-bff-service
+                port:
+                  number: 8080
+          - path: /ingest
+            pathType: Prefix
+            backend:
+              service:
+                name: bigcat-ingest-service
+                port:
+                  number: 8443
+          - path: /query
+            pathType: Prefix
+            backend:
+              service:
+                name: bigcat-query-service
+                port:
+                  number: 8443
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: bigcat-search-ui-service
+                port:
+                  number: 3000

@@ -1,0 +1,21 @@
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: bigcat-broker-scaling
+rules:
+  - apiGroups: [apps]
+    resources: [statefulsets]
+    resourceNames: [bigcat-broker-service]
+    verbs: [get]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: bigcat-broker-scaling
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: bigcat-broker-scaling
+subjects:
+  - kind: ServiceAccount
+    name: bigcat-engine

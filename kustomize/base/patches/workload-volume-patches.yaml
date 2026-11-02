@@ -1,0 +1,178 @@
+# Strategic-merge patches for volumes and mounts on workloads from the base.
+#
+# Every service that parses the schema at startup gets the same ConfigMap the
+# catalog serves (bigcat-schema-v10): broker, ingest, indexer and search build
+# their startup wiring (partitions, quotas, retention) from the file before the
+# catalog's live schema arrives, and the maintainer falls back to it while the
+# catalog is unreachable.  Without the mount they read the schema baked into
+# the image, which is not the free-edition schema.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-broker-service
+spec:
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
+  template:
+    spec:
+      containers:
+        - name: broker
+          volumeMounts:
+            - $patch: replace
+            - { name: data,   mountPath: /var/lib/bigcat-broker }
+            - { name: schema, mountPath: /etc/bigcat/schema-v1.0.json, subPath: schema-v1.0.json, readOnly: true }
+            - { name: tmp,    mountPath: /tmp }
+      volumes:
+        - name: schema
+          configMap:
+            name: bigcat-schema-v10
+            items:
+              - { key: schema-v1.0.json, path: schema-v1.0.json }
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 64Mi }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-catalog-service
+spec:
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 5Gi
+  template:
+    spec:
+      containers:
+        - name: catalog
+          volumeMounts:
+            - $patch: replace
+            - { name: data,        mountPath: /var/lib/bigcat-catalog }
+            - { name: schema-live, mountPath: /etc/bigcat-schema-live, readOnly: true }
+            - { name: tmp,         mountPath: /tmp }
+      volumes:
+        - name: schema-live
+          configMap:
+            name: bigcat-schema-v10
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 64Mi }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-search-service
+spec:
+  volumeClaimTemplates:
+    - metadata:
+        name: cache
+      spec:
+        accessModes: ["ReadWriteOnce"]
+        resources:
+          requests:
+            storage: 10Gi
+  template:
+    spec:
+      containers:
+        - name: search
+          volumeMounts:
+            - $patch: replace
+            - { name: cache,  mountPath: /var/lib/bigcat-search/cache }
+            - { name: schema, mountPath: /etc/bigcat/schema-v1.0.json, subPath: schema-v1.0.json, readOnly: true }
+            - { name: tmp,    mountPath: /tmp }
+      volumes:
+        - name: schema
+          configMap:
+            name: bigcat-schema-v10
+            items:
+              - { key: schema-v1.0.json, path: schema-v1.0.json }
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 256Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-indexer-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: indexer
+          volumeMounts:
+            - $patch: replace
+            - { name: schema, mountPath: /etc/bigcat/schema-v1.0.json, subPath: schema-v1.0.json, readOnly: true }
+            - { name: tmp,    mountPath: /tmp }
+      volumes:
+        - name: schema
+          configMap:
+            name: bigcat-schema-v10
+            items:
+              - { key: schema-v1.0.json, path: schema-v1.0.json }
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 128Mi }
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: bigcat-ingest-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: ingest
+          volumeMounts:
+            - $patch: replace
+            - { name: schema, mountPath: /etc/bigcat/schema-v1.0.json, subPath: schema-v1.0.json, readOnly: true }
+            - { name: tmp,    mountPath: /tmp }
+      volumes:
+        - name: schema
+          configMap:
+            name: bigcat-schema-v10
+            items:
+              - { key: schema-v1.0.json, path: schema-v1.0.json }
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 64Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-maintainer-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: maintainer
+          volumeMounts:
+            - $patch: replace
+            - { name: scratch, mountPath: /var/lib/bigcat-maintainer }
+            - { name: schema,  mountPath: /etc/bigcat/schema-v1.0.json, subPath: schema-v1.0.json, readOnly: true }
+            - { name: tmp,     mountPath: /tmp }
+      volumes:
+        - name: scratch
+          emptyDir: { sizeLimit: 10Gi }
+        - name: schema
+          configMap:
+            name: bigcat-schema-v10
+            items:
+              - { key: schema-v1.0.json, path: schema-v1.0.json }
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 256Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-bff-service
+spec:
+  template:
+    spec:
+      volumes:
+        - name: throughput-history
+          emptyDir: {}

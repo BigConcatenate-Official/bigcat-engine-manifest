@@ -1,0 +1,20 @@
+# Local secret files
+*.env
+*.secret.yaml
+!*.example.yaml
+!*.example.env
+secrets/local-*.yaml
+secrets/credentials.env
+
+# OS and Editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*~
+
+# Temporary artifacts
+/tmp/
+*.tmp
+*.log

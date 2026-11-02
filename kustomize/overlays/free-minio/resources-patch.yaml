@@ -1,0 +1,98 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata: { name: bigcat-ingest-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: ingest
+          resources:
+            requests: { cpu: 20m, memory: 64Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-indexer-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: indexer
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: bigcat-broker-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: broker
+          resources:
+            requests: { cpu: 250m, memory: 768Mi }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: bigcat-catalog-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: catalog
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: bigcat-search-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: search
+          resources:
+            requests: { cpu: 200m, memory: 1Gi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-query-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: query
+          resources:
+            requests: { cpu: 100m, memory: 64Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-bff-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: bff
+          resources:
+            requests: { cpu: 50m, memory: 128Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-search-ui-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: ui
+          resources:
+            requests: { cpu: 20m, memory: 128Mi }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-maintainer-service }
+spec:
+  template:
+    spec:
+      containers:
+        - name: maintainer
+          resources:
+            requests: { cpu: 100m, memory: 512Mi }

@@ -1,0 +1,48 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+labels:
+  - pairs:
+      app.kubernetes.io/part-of:    bigcat-engine
+      app.kubernetes.io/managed-by: kustomize
+    includeSelectors: false
+    includeTemplates: true
+
+resources:
+  - namespace.yaml
+  - serviceaccounts.yaml
+  - services.yaml
+  # catalog
+  - catalog-statefulset.yaml
+  - catalog-scaling-rbac.yaml
+  # broker
+  - broker-statefulset.yaml
+  - broker-scaling-rbac.yaml
+  # indexer
+  - indexer-deployment.yaml
+  # search
+  - search-statefulset.yaml
+  # query
+  - query-deployment.yaml
+  # ingest
+  - ingest-daemonset.yaml
+  # bff
+  - bff-deployment.yaml
+  # search-ui
+  - search-ui-service-deployment.yaml
+  # maintainer (unified daemon deployment)
+  - maintainer-deployment.yaml
+
+configMapGenerator:
+  - name: bigcat-schema-v10
+    namespace: bigcat
+    files:
+      - configs/schema-v1.0.json
+
+generatorOptions:
+  disableNameSuffixHash: true
+
+patches:
+  - path: patches/probes-patch.yaml
+  - path: patches/workload-volume-patches.yaml
+  - path: patches/cpu-adaptive-patch.yaml

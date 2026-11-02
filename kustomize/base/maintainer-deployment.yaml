@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-maintainer-service
+  labels:
+    app.kubernetes.io/name: bigcat-maintainer-service
+    app.kubernetes.io/component: maintainer-daemon
+spec:
+  # Singleton controller: exactly one replica prevents overlapping background tasks.
+  # Recreate strategy ensures a clean handoff during rollouts.
+  replicas: 1
+  revisionHistoryLimit: 5
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bigcat-maintainer-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bigcat-maintainer-service
+        app.kubernetes.io/component: maintainer-daemon
+    spec:
+      serviceAccountName: bigcat-engine
+      restartPolicy: Always
+      terminationGracePeriodSeconds: 60
+      enableServiceLinks: false
+      containers:
+        - name: maintainer
+          image: ghcr.io/bigconcatenate-official/bigcat-maintainer-free:latest
+          imagePullPolicy: Always
+          command: ["/usr/local/bin/bigcat-maintainer-service"]
+          envFrom:
+            - configMapRef: { name: bigcat-maintainer-service-config }
+            - configMapRef: { name: bigcat-discovery-config }
+            - configMapRef: { name: bigcat-s3-config }
+          ports:
+            - name: metrics-probes
+              containerPort: 9090
+              protocol: TCP
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: 9090
+            initialDelaySeconds: 10
+            periodSeconds: 15
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: 9090
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          securityContext:
+            runAsUser: 10007
+            runAsGroup: 10007
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+            seccompProfile: { type: RuntimeDefault }
+          volumeMounts:
+            - { name: scratch, mountPath: /var/lib/bigcat-maintainer }
+            - { name: tmp, mountPath: /tmp }
+      volumes:
+        - name: scratch
+          emptyDir: { sizeLimit: 10Gi }
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 256Mi }

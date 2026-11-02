@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-indexer-service }
+spec: { replicas: 1 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: bigcat-broker-service }
+spec: { replicas: 1 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: bigcat-catalog-service }
+spec: { replicas: 1 }
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata: { name: bigcat-search-service }
+spec: { replicas: 1 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-query-service }
+spec: { replicas: 1 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-bff-service }
+spec: { replicas: 1 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-search-ui-service }
+spec: { replicas: 1 }
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata: { name: bigcat-maintainer-service }
+spec: { replicas: 1 }

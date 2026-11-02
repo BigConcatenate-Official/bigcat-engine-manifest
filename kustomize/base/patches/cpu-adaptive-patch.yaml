@@ -1,0 +1,135 @@
+# Pool sizes come from CPU autotune (on by default): the request is passed
+# through the downward API and the limit is read from the cgroup.  Pinning a
+# worker/concurrency env in configmaps.yaml would freeze that pool instead.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-search-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: search
+          env:
+            - name: BIGCAT_CPU_ADAPTIVE_MODE
+              value: "enforce"
+            - name: BIGCAT_CPU_REQUEST_MILLICORES
+              valueFrom:
+                resourceFieldRef:
+                  containerName: search
+                  resource: requests.cpu
+                  divisor: 1m
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-query-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: query
+          env:
+            - name: BIGCAT_CPU_ADAPTIVE_MODE
+              value: "enforce"
+            - name: BIGCAT_CPU_REQUEST_MILLICORES
+              valueFrom:
+                resourceFieldRef:
+                  containerName: query
+                  resource: requests.cpu
+                  divisor: 1m
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: bigcat-ingest-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: ingest
+          env:
+            - name: BIGCAT_CPU_ADAPTIVE_MODE
+              value: "enforce"
+            - name: BIGCAT_CPU_REQUEST_MILLICORES
+              valueFrom:
+                resourceFieldRef:
+                  containerName: ingest
+                  resource: requests.cpu
+                  divisor: 1m
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-indexer-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: indexer
+          env:
+            - name: BIGCAT_CPU_ADAPTIVE_MODE
+              value: "enforce"
+            - name: BIGCAT_CPU_REQUEST_MILLICORES
+              valueFrom:
+                resourceFieldRef:
+                  containerName: indexer
+                  resource: requests.cpu
+                  divisor: 1m
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-broker-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: broker
+          env:
+            - name: BIGCAT_CPU_ADAPTIVE_MODE
+              value: "enforce"
+            - name: BIGCAT_CPU_REQUEST_MILLICORES
+              valueFrom:
+                resourceFieldRef:
+                  containerName: broker
+                  resource: requests.cpu
+                  divisor: 1m
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-maintainer-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: maintainer
+          env:
+            - name: BIGCAT_CPU_ADAPTIVE_MODE
+              value: "enforce"
+            - name: BIGCAT_CPU_REQUEST_MILLICORES
+              valueFrom:
+                resourceFieldRef:
+                  containerName: maintainer
+                  resource: requests.cpu
+                  divisor: 1m
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-catalog-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: catalog
+          env:
+            - name: BIGCAT_CPU_ADAPTIVE_MODE
+              value: "enforce"
+            - name: BIGCAT_CPU_REQUEST_MILLICORES
+              valueFrom:
+                resourceFieldRef:
+                  containerName: catalog
+                  resource: requests.cpu
+                  divisor: 1m

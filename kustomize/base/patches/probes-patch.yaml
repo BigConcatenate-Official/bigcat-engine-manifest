@@ -1,0 +1,195 @@
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-broker-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: broker
+          startupProbe:
+            httpGet: { path: /healthz, port: 9090 }
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 240
+          readinessProbe:
+            httpGet: { path: /readyz, port: 9090 }
+            timeoutSeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9090 }
+            timeoutSeconds: 5
+            periodSeconds: 10
+            failureThreshold: 6
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-catalog-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: catalog
+          startupProbe:
+            httpGet: { path: /healthz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9090 }
+            periodSeconds: 10
+            failureThreshold: 5
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: bigcat-search-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: search
+          startupProbe:
+            httpGet: { path: /readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 60
+          # 503 until this pod has warmed the segments it owns (at most
+          # BIGCAT_SEARCH_WARMUP_MAX_S), so a rollout restarts one search pod
+          # at a time; the startup probe stays on /readyz.
+          readinessProbe:
+            httpGet: { path: /readyz/warm, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9090 }
+            periodSeconds: 10
+            failureThreshold: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-indexer-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: indexer
+          startupProbe:
+            httpGet: { path: /readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 60
+          readinessProbe:
+            httpGet: { path: /readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9090 }
+            periodSeconds: 10
+            failureThreshold: 5
+---
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: bigcat-ingest-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: ingest
+          startupProbe:
+            httpGet: { path: /api/v1/health/readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /api/v1/health/readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /api/v1/health/livez, port: 9090 }
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-query-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: query
+          startupProbe:
+            httpGet: { path: /api/v1/health/readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /api/v1/health/readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /api/v1/health/livez, port: 9090 }
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-bff-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: bff
+          startupProbe:
+            httpGet: { path: /livez, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 30
+          readinessProbe:
+            httpGet: { path: /readyz, port: 9090 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /livez, port: 9090 }
+            periodSeconds: 10
+            failureThreshold: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-search-ui-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: ui
+          readinessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: 3000 }
+            periodSeconds: 10
+            failureThreshold: 3
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-maintainer-service
+spec:
+  template:
+    spec:
+      containers:
+        - name: maintainer
+          readinessProbe:
+            httpGet: { path: /readyz, port: 9090 }
+            periodSeconds: 10
+            failureThreshold: 3
+          livenessProbe:
+            httpGet: { path: /healthz, port: 9090 }
+            periodSeconds: 15
+            failureThreshold: 5

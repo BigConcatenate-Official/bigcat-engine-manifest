@@ -1,0 +1,47 @@
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+
+resources:
+  - minio-deployment.yaml
+  - minio-service.yaml
+  - minio-pvc.yaml
+  - minio-secret.yaml
+  - minio-configmap.yaml
+
+patches:
+  - target:
+      kind: Deployment
+      name: bigcat-indexer-service
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value:
+          secretRef:
+            name: bigcat-s3-secret
+  - target:
+      kind: DaemonSet
+      name: bigcat-ingest-service
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value:
+          secretRef:
+            name: bigcat-s3-secret
+  - target:
+      kind: Deployment
+      name: bigcat-maintainer-service
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value:
+          secretRef:
+            name: bigcat-s3-secret
+  - target:
+      kind: StatefulSet
+      name: bigcat-search-service
+    patch: |-
+      - op: add
+        path: /spec/template/spec/containers/0/envFrom/-
+        value:
+          secretRef:
+            name: bigcat-s3-secret

@@ -1,0 +1,10 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: bigcat-s3-config
+data:
+  # AWS S3 Storage Configuration (IRSA / Node IAM).
+  # Read by indexer, search, maintainer, and ingest services.
+  BIGCAT_S3_BACKEND: "aws"
+  BIGCAT_S3_BUCKET: "<YOUR_S3_BUCKET>"
+  BIGCAT_S3_REGION: "<YOUR_AWS_REGION>"

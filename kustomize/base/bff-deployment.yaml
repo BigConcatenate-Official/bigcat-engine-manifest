@@ -1,0 +1,52 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: bigcat-bff-service
+  labels:
+    app.kubernetes.io/name: bigcat-bff-service
+spec:
+  replicas: 1
+  revisionHistoryLimit: 5
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: bigcat-bff-service
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: bigcat-bff-service
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port:   "9090"
+    spec:
+      serviceAccountName: bigcat-search-edge
+      automountServiceAccountToken: false
+      terminationGracePeriodSeconds: 30
+      enableServiceLinks: false
+      securityContext:
+        fsGroup: 65532
+      containers:
+        - name: bff
+          image: ghcr.io/bigconcatenate-official/bigcat-bff-free:latest
+          imagePullPolicy: Always
+          ports:
+            - { name: http,    containerPort: 8080, protocol: TCP }
+            - { name: metrics, containerPort: 9090, protocol: TCP }
+          envFrom:
+            - configMapRef: { name: bigcat-bff-service-config }
+            - configMapRef: { name: bigcat-discovery-config }
+          securityContext:
+            runAsUser: 65532
+            runAsGroup: 65532
+            runAsNonRoot: true
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities: { drop: [ALL] }
+            seccompProfile: { type: RuntimeDefault }
+          volumeMounts:
+            - { name: throughput-history, mountPath: /var/lib/bigcat }
+            - { name: tmp,                mountPath: /tmp }
+      volumes:
+        - name: throughput-history
+          emptyDir: {}
+        - name: tmp
+          emptyDir: { medium: Memory, sizeLimit: 64Mi }
