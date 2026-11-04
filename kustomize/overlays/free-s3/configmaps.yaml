@@ -58,7 +58,7 @@ metadata:
 data:
   BIGCAT_PEER_DISCOVERY: dns+sts:bigcat-catalog-service.bigcat.svc.cluster.local:10094
   BIGCAT_SELF_ENDPOINT: "$(POD_NAME).bigcat-catalog-service.$(POD_NAMESPACE).svc.cluster.local:10094"
-  BIGCAT_SCHEMA_PATH: /etc/bigcat-schema-live/schema-v1.0.json
+  BIGCAT_SCHEMA_PATH: /etc/bigcat-schema-live/schema.json
   BIGCAT_SCHEMA_DRIFT_CHECK_INTERVAL_S: "60"
   BIGCAT_CATALOG_DYNAMIC_MIN_REPLICAS: "1"
   BIGCAT_CATALOG_AUTO_SCALE_DOWN: "false"

@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "collections": {
+    "k8s-pod-logs": {
+      "description": "Kubernetes Pod & Container Logs (Free Edition: 7-day retention)",
+      "retention_days": 7,
+      "storage_policy": {
+        "encryption": "none"
+      },
+      "broker_policy": {
+        "retention_hours": 48
+      },
+      "indexer_policy": {
+        "commit_interval_seconds": 30,
+        "max_segment_size": "128MB",
+        "consumer_group": "k8s-pod-logs"
+      },
+      "column_widths_pct": {
+        "timestamp": 11,
+        "level": 6,
+        "namespace_name": 10,
+        "pod_name": 16,
+        "container_name": 10,
+        "stream": 5,
+        "log": 42
+      },
+      "default_columns": [
+        "timestamp",
+        "level",
+        "namespace_name",
+        "pod_name",
+        "container_name",
+        "stream",
+        "log"
+      ],
+      "indexed_fields": [
+        { "name": "namespace_name", "type": "keyword" },
+        { "name": "pod_name",       "type": "keyword" },
+        { "name": "container_name", "type": "keyword" },
+        { "name": "stream",         "type": "keyword" },
+        { "name": "level",          "type": "keyword" },
+        { "name": "node_name",      "type": "keyword" },
+        { "name": "app",            "type": "keyword" },
+        { "name": "trace_id",       "type": "keyword" },
+        { "name": "log",            "type": "text" },
+        { "name": "message",        "type": "text" }
+      ]
+    }
+  },
+  "metadata": {
+    "search_ui": {
+      "histogram_breakdowns": {
+        "k8s-pod-logs": {
+          "field": "level",
+          "term_tones": {
+            "error": "brick",
+            "ERROR": "brick",
+            "warn": "clay",
+            "WARN": "clay",
+            "info": "moss",
+            "INFO": "moss",
+            "debug": "slate",
+            "DEBUG": "slate"
+          },
+          "version": 1
+        }
+      }
+    }
+  }
+}

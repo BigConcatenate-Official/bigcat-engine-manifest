@@ -34,10 +34,10 @@ resources:
   - maintainer-deployment.yaml
 
 configMapGenerator:
-  - name: bigcat-schema-v10
+  - name: bigcat-schema
     namespace: bigcat
     files:
-      - configs/schema-v1.0.json
+      - configs/schema.json
 
 generatorOptions:
   disableNameSuffixHash: true

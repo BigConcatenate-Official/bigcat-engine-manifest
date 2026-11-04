@@ -142,7 +142,7 @@ data:
   BIGCAT_PEER_DISCOVERY: dns+sts:bigcat-catalog-service.bigcat.svc.cluster.local:10094
   BIGCAT_RAFT_RESERVED_LOG_ITEMS: "200"
   BIGCAT_SCHEMA_DRIFT_CHECK_INTERVAL_S: "60"
-  BIGCAT_SCHEMA_PATH: /etc/bigcat-schema-live/schema-v1.0.json
+  BIGCAT_SCHEMA_PATH: /etc/bigcat-schema-live/schema.json
   BIGCAT_SELF_ENDPOINT: $(POD_NAME).bigcat-catalog-service.$(POD_NAMESPACE).svc.cluster.local:10094
 kind: ConfigMap
 metadata:
@@ -249,7 +249,7 @@ metadata:
 ---
 apiVersion: v1
 data:
-  schema-v1.0.json: |
+  schema.json: |
     {
       "version": "1.0",
       "collections": {
@@ -260,12 +260,6 @@ data:
             "encryption": "none"
           },
           "broker_policy": {
-            "quota": {
-              "max_records_per_sec": 20000,
-              "max_bytes_per_sec": "100MB",
-              "burst_multiplier": 2,
-              "priority": "normal"
-            },
             "retention_hours": 48
           },
           "indexer_policy": {
@@ -333,7 +327,7 @@ metadata:
     app.kubernetes.io/part-of: bigcat-engine
     bigcat.io/edition: free
     bigcat.io/storage: minio
-  name: bigcat-schema-v10
+  name: bigcat-schema
   namespace: bigcat
 ---
 apiVersion: v1
@@ -883,10 +877,10 @@ spec:
             port: 9090
           periodSeconds: 5
         volumeMounts:
-        - mountPath: /etc/bigcat/schema-v1.0.json
+        - mountPath: /etc/bigcat/schema.json
           name: schema
           readOnly: true
-          subPath: schema-v1.0.json
+          subPath: schema.json
         - mountPath: /tmp
           name: tmp
       enableServiceLinks: false
@@ -895,9 +889,9 @@ spec:
       volumes:
       - configMap:
           items:
-          - key: schema-v1.0.json
-            path: schema-v1.0.json
-          name: bigcat-schema-v10
+          - key: schema.json
+            path: schema.json
+          name: bigcat-schema
         name: schema
       - emptyDir:
           medium: Memory
@@ -992,10 +986,10 @@ spec:
         volumeMounts:
         - mountPath: /var/lib/bigcat-maintainer
           name: scratch
-        - mountPath: /etc/bigcat/schema-v1.0.json
+        - mountPath: /etc/bigcat/schema.json
           name: schema
           readOnly: true
-          subPath: schema-v1.0.json
+          subPath: schema.json
         - mountPath: /tmp
           name: tmp
       enableServiceLinks: false
@@ -1008,9 +1002,9 @@ spec:
         name: scratch
       - configMap:
           items:
-          - key: schema-v1.0.json
-            path: schema-v1.0.json
-          name: bigcat-schema-v10
+          - key: schema.json
+            path: schema.json
+          name: bigcat-schema
         name: schema
       - emptyDir:
           medium: Memory
@@ -1383,10 +1377,10 @@ spec:
         volumeMounts:
         - mountPath: /var/lib/bigcat-broker
           name: data
-        - mountPath: /etc/bigcat/schema-v1.0.json
+        - mountPath: /etc/bigcat/schema.json
           name: schema
           readOnly: true
-          subPath: schema-v1.0.json
+          subPath: schema.json
         - mountPath: /tmp
           name: tmp
       enableServiceLinks: false
@@ -1417,9 +1411,9 @@ spec:
       volumes:
       - configMap:
           items:
-          - key: schema-v1.0.json
-            path: schema-v1.0.json
-          name: bigcat-schema-v10
+          - key: schema.json
+            path: schema.json
+          name: bigcat-schema
         name: schema
       - emptyDir:
           medium: Memory
@@ -1587,7 +1581,7 @@ spec:
       terminationGracePeriodSeconds: 300
       volumes:
       - configMap:
-          name: bigcat-schema-v10
+          name: bigcat-schema
         name: schema-live
       - emptyDir:
           medium: Memory
@@ -1722,10 +1716,10 @@ spec:
         volumeMounts:
         - mountPath: /var/lib/bigcat-search/cache
           name: cache
-        - mountPath: /etc/bigcat/schema-v1.0.json
+        - mountPath: /etc/bigcat/schema.json
           name: schema
           readOnly: true
-          subPath: schema-v1.0.json
+          subPath: schema.json
         - mountPath: /tmp
           name: tmp
       enableServiceLinks: false
@@ -1756,9 +1750,9 @@ spec:
       volumes:
       - configMap:
           items:
-          - key: schema-v1.0.json
-            path: schema-v1.0.json
-          name: bigcat-schema-v10
+          - key: schema.json
+            path: schema.json
+          name: bigcat-schema
         name: schema
       - emptyDir:
           medium: Memory
@@ -1878,10 +1872,10 @@ spec:
             port: 9090
           periodSeconds: 5
         volumeMounts:
-        - mountPath: /etc/bigcat/schema-v1.0.json
+        - mountPath: /etc/bigcat/schema.json
           name: schema
           readOnly: true
-          subPath: schema-v1.0.json
+          subPath: schema.json
         - mountPath: /tmp
           name: tmp
       enableServiceLinks: false
@@ -1890,9 +1884,9 @@ spec:
       volumes:
       - configMap:
           items:
-          - key: schema-v1.0.json
-            path: schema-v1.0.json
-          name: bigcat-schema-v10
+          - key: schema.json
+            path: schema.json
+          name: bigcat-schema
         name: schema
       - emptyDir:
           medium: Memory
