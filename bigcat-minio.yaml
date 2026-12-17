@@ -1399,6 +1399,7 @@ spec:
           requests:
             cpu: 10m
             memory: 16Mi
+        securityContext:
           runAsNonRoot: false
         volumeMounts:
         - mountPath: /var/lib/bigcat-broker
@@ -1570,6 +1571,7 @@ spec:
           requests:
             cpu: 10m
             memory: 16Mi
+        securityContext:
           runAsNonRoot: false
         volumeMounts:
         - mountPath: /var/lib/bigcat-catalog
@@ -1738,6 +1740,7 @@ spec:
           requests:
             cpu: 10m
             memory: 16Mi
+        securityContext:
           runAsNonRoot: false
         volumeMounts:
         - mountPath: /var/lib/bigcat-search/cache

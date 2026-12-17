@@ -55,6 +55,7 @@ spec:
               chmod -R u+rwX,g+rwX /var/lib/bigcat-broker
           resources:
             requests: { cpu: 10m, memory: 16Mi }
+          securityContext:
             runAsNonRoot: false
           volumeMounts:
             - { name: data, mountPath: /var/lib/bigcat-broker }

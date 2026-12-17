@@ -54,6 +54,7 @@ spec:
               chmod -R u+rwX,g+rwX /var/lib/bigcat-catalog
           resources:
             requests: { cpu: 10m, memory: 16Mi }
+          securityContext:
             runAsNonRoot: false
           volumeMounts:
             - { name: data, mountPath: /var/lib/bigcat-catalog }
