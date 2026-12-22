@@ -32,6 +32,7 @@ resources:
   - search-ui-service-deployment.yaml
   # maintainer (unified daemon deployment)
   - maintainer-deployment.yaml
+  - maintainer-audit-netpol.yaml
 
 configMapGenerator:
   - name: bigcat-schema

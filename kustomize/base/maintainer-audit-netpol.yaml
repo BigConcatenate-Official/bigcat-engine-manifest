@@ -1,0 +1,25 @@
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: bigcat-maintainer-audit-admin
+  labels:
+    app.kubernetes.io/name: bigcat-maintainer-service
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: bigcat-maintainer-service
+  policyTypes:
+    - Ingress
+  ingress:
+    # Restrict the internal S3 audit viewer/preview API (:9091) to BFF only.
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: bigcat-bff-service
+      ports:
+        - port: 9091
+          protocol: TCP
+    # Keep kubelet probes and Prometheus scrapes on :9090 reachable.
+    - ports:
+        - port: 9090
+          protocol: TCP

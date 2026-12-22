@@ -30,6 +30,15 @@ spec:
           image: ghcr.io/bigconcatenate-official/bigcat-maintainer-free:latest
           imagePullPolicy: Always
           command: ["/usr/local/bin/bigcat-maintainer-service"]
+          env:
+            - name: BIGCAT_MAINTAINER_ADMIN_ADDR
+              value: "0.0.0.0:9091"
+            - name: BIGCAT_MAINTAINER_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: bigcat-search-auth
+                  key: maintainer-admin-token
+                  optional: true
           envFrom:
             - configMapRef: { name: bigcat-maintainer-service-config }
             - configMapRef: { name: bigcat-discovery-config }
@@ -37,6 +46,9 @@ spec:
           ports:
             - name: metrics-probes
               containerPort: 9090
+              protocol: TCP
+            - name: audit-admin
+              containerPort: 9091
               protocol: TCP
           livenessProbe:
             httpGet:
