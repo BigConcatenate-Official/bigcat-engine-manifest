@@ -204,7 +204,6 @@ metadata:
 ---
 apiVersion: v1
 data:
-  BIGCAT_AUDIT_S3_BASE: s3://bigcat-data
   BIGCAT_CATALOG_BACKUP_PREFIX: s3://bigcat-data/_catalog_backup/
   BIGCAT_COLLECTION_PURGE_INTERVAL_SECONDS: 120s
   BIGCAT_COMPACTION_INTERVAL_SECONDS: 30s
