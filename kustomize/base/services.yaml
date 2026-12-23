@@ -158,15 +158,3 @@ spec:
     - { name: http, port: 3000, targetPort: 3000, protocol: TCP }
   selector:
     app.kubernetes.io/name: bigcat-search-ui-service
----
-apiVersion: v1
-kind: Service
-metadata:
-  name: bigcat-maintainer-service-client
-  labels:
-    app.kubernetes.io/name: bigcat-maintainer-service
-spec:
-  type: ClusterIP
-  ports:
-  selector:
-    app.kubernetes.io/name: bigcat-maintainer-service
