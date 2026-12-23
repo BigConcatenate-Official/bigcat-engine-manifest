@@ -168,6 +168,5 @@ metadata:
 spec:
   type: ClusterIP
   ports:
-    - { name: audit-admin, port: 9091, targetPort: 9091, protocol: TCP }
   selector:
     app.kubernetes.io/name: bigcat-maintainer-service
